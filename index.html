@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyGo — учебный день в порядке</title>
+<style>
+:root{--bg:#11151c;--panel:#1b222d;--panel2:#222c39;--line:#303b4a;--text:#f2f5fa;--muted:#9ca9ba;--blue:#4388f5;--blue2:#70a9ff;--green:#58bd91;--orange:#f1b35e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:#151b24;border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-size:23px;font-weight:800;letter-spacing:-.7px}.brand b{color:var(--blue2)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#4b98ff,#235bc4);display:grid;place-items:center;color:white;font-size:21px}
+.nav-label{font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:1.2px;padding:0 12px;margin-bottom:8px}
+.nav{display:grid;gap:6px}.nav button{width:100%;text-align:left;padding:12px 13px;border-radius:10px;background:transparent;color:#aeb9c8;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#24344c;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+.nav .ico{width:20px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;background:#202b39;border:1px solid var(--line);border-radius:14px;padding:15px}.side-bottom strong{display:block;margin-bottom:4px}.side-bottom p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.main{flex:1;min-width:0;padding:28px 36px 50px;max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}.crumb{color:var(--muted);font-size:13px}.top-right{display:flex;align-items:center;gap:12px}.date{color:var(--muted);font-size:13px}.avatar{width:38px;height:38px;border-radius:50%;background:#314a6d;color:#dceaff;display:grid;place-items:center;font-weight:700}
+h1{font-size:30px;line-height:1.2;margin:0 0 7px;letter-spacing:-.8px}.sub{color:var(--muted);margin:0}.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px;gap:18px}
+.primary{background:var(--blue);color:white;padding:11px 17px;border-radius:10px;font-weight:650;box-shadow:0 6px 18px #245bb444}.primary:hover{background:#3478e2}.secondary{background:#293544;color:#e7edf5;padding:9px 13px;border-radius:9px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.stat{display:flex;justify-content:space-between;align-items:start}.stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:27px;font-weight:750;margin-top:6px}.stat .symbol{width:38px;height:38px;border-radius:11px;background:#263c5b;color:var(--blue2);display:grid;place-items:center;font-size:18px}.stat small{color:var(--green);font-size:12px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.9fr);gap:17px}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.card h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.task-list{display:grid;gap:9px}.task{display:flex;align-items:center;gap:11px;padding:12px;background:#202936;border:1px solid #2c3745;border-radius:11px}.task input{accent-color:var(--blue);width:17px;height:17px}.task-main{flex:1;min-width:0}.task-title{font-weight:600}.task.done .task-title{text-decoration:line-through;color:#8390a1}.task-meta{font-size:12px;color:var(--muted);margin-top:2px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#263c5b;color:#a9ceff;white-space:nowrap}.tag.orange{background:#493925;color:#f3c27d}.tag.green{background:#214235;color:#8be0b6}
+.progress-wrap{margin-top:18px}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}.bar{height:8px;border-radius:20px;background:#303b49;overflow:hidden}.bar span{height:100%;display:block;background:linear-gradient(90deg,#3678e6,#75b5ff);border-radius:20px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:#202936;border:1px solid #2c3745;border-radius:10px;text-align:center;padding:10px 2px}.day .d{font-size:11px;color:var(--muted)}.day .n{font-size:16px;font-weight:700;margin:5px 0}.day.today{border-color:var(--blue);background:#243958}.dot{width:5px;height:5px;background:var(--blue2);border-radius:50%;margin:0 auto}
+.event{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.time{color:var(--blue2);font-size:12px;font-weight:700;width:48px}.event strong{font-size:13px}.event small{display:block;color:var(--muted);font-size:11px}
+.view{display:none}.view.active{display:block}.empty{color:var(--muted);padding:25px;text-align:center}
+.modal-back{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}.modal-back.open{display:flex}.modal{width:min(440px,100%);background:#1b222d;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 60px #0008}.modal h2{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{color:var(--muted);font-size:12px}.field input,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#111821;color:white;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.modal-actions{display:flex;justify-content:end;gap:9px;margin-top:18px}
+.toast{position:fixed;bottom:20px;right:20px;background:#263c5b;color:white;padding:11px 16px;border-radius:10px;display:none;z-index:20}
+@media(max-width:900px){.sidebar{width:205px}.main{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.app{display:block}.sidebar{width:auto;padding:13px 14px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{font-size:20px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto}.nav button{width:auto;white-space:nowrap;padding:9px 11px}.nav button .ico{display:none}.main{padding:20px 14px 35px}.topbar{margin-bottom:20px}.date{display:none}.welcome{align-items:start;flex-direction:column}.welcome .primary{width:100%}.stats{gap:9px}.card{padding:14px}.stat .value{font-size:23px}.week{gap:4px}.day{padding:8px 1px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">✓</div><span>Study<b>Go</b></span></div>
+  <div>
+    <div class="nav-label">Меню</div>
+    <nav class="nav">
+      <button class="active" data-view="home"><span class="ico">⌂</span>Главная</button>
+      <button data-view="tasks"><span class="ico">☑</span>Мои задания</button>
+      <button data-view="schedule"><span class="ico">▦</span>Расписание</button>
+      <button data-view="progress"><span class="ico">▤</span>Мой прогресс</button>
+    </nav>
+  </div>
+  <div class="side-bottom"><strong>Небольшой совет</strong><p>Разделяй большие задания на маленькие шаги. Так начинать проще.</p><span class="tag green">Ты справишься!</span></div>
+</aside>
+<main class="main">
+  <div class="topbar"><div class="crumb">StudyGo <span style="color:#596678">/</span> <span id="crumb">Главная</span></div><div class="top-right"><span class="date" id="todayDate"></span><div class="avatar">У</div></div></div>
+
+  <section class="view active" id="home">
+    <div class="welcome"><div><h1>Привет! Готов к продуктивному дню?</h1><p class="sub">Собери учебные дела в одном месте и двигайся по плану.</p></div><button class="primary" onclick="openModal()">＋ Добавить задание</button></div>
+    <div class="stats">
+      <div class="card stat"><div><div class="label">Всего заданий</div><div class="value" id="totalStat">4</div><small>в твоём списке</small></div><div class="symbol">☑</div></div>
+      <div class="card stat"><div><div class="label">Выполнено</div><div class="value" id="doneStat">1</div><small>так держать!</small></div><div class="symbol">✓</div></div>
+      <div class="card stat"><div><div class="label">Осталось</div><div class="value" id="leftStat">3</div><small>ещё немного</small></div><div class="symbol">⌛</div></div>
+      <div class="card stat"><div><div class="label">Прогресс</div><div class="value" id="percentStat">25%</div><small>шаг за шагом</small></div><div class="symbol">↗</div></div>
+    </div>
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-head"><h2>Задания на сегодня</h2><button class="secondary" onclick="switchView('tasks')">Все задания</button></div>
+        <div class="task-list" id="homeTasks"></div>
+        <div class="progress-wrap"><div class="progress-label"><span>Выполнение плана</span><span id="progressLabel">1 из 4</span></div><div class="bar"><span id="progressBar" style="width:25%"></span></div></div>
+      </div>
+      <div style="display:grid;gap:17px;align-content:start">
+        <div class="card"><div class="card-head"><h2>Эта неделя</h2><span class="muted">План</span></div><div class="week" id="week"></div></div>
+        <div class="card"><div class="card-head"><h2>Ближайшие события</h2></div>
+          <div class="event"><div class="time">09:00</div><div><strong>Математика</strong><small>Урок · Кабинет 204</small></div></div>
+          <div class="event"><div class="time">11:00</div><div><strong>Информатика</strong><small>Практика · Кабинет 315</small></div></div>
+          <div class="event"><div class="time">14:30</div><div><strong>Подготовка к ЕНТ</strong><small>Самостоятельная работа</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="tasks">
+    <div class="welcome"><div><h1>Мои задания</h1><p class="sub">Добавляй задачи и отмечай выполненные.</p></div><button class="primary" onclick="openModal()">＋ Добавить задание</button></div>
+    <div class="card"><div class="card-head"><h2>Список задач</h2><span class="muted" id="taskCount"></span></div><div class="task-list" id="allTasks"></div></div>
+  </section>
+
+  <section class="view" id="schedule">
+    <div class="welcome"><div><h1>Расписание</h1><p class="sub">Пример учебного дня. Его можно изменить под себя.</p></div></div>
+    <div class="card"><div class="card-head"><h2>Понедельник</h2><span class="tag">Учебный день</span></div>
+      <div class="event"><div class="time">08:00</div><div><strong>Математика</strong><small>Алгебра · Кабинет 204</small></div></div>
+      <div class="event"><div class="time">09:00</div><div><strong>История</strong><small>История Казахстана · Кабинет 108</small></div></div>
+      <div class="event"><div class="time">10:00</div><div><strong>Английский язык</strong><small>Практика · Кабинет 212</small></div></div>
+      <div class="event"><div class="time">11:00</div><div><strong>Информатика</strong><small>Python · Кабинет 315</small></div></div>
+      <div class="event"><div class="time">12:00</div><div><strong>Физика</strong><small>Кабинет 207</small></div></div>
+      <div class="event"><div class="time">13:00</div><div><strong>География</strong><small>Кабинет 110</small></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="progress">
+    <div class="welcome"><div><h1>Мой прогресс</h1><p class="sub">Следи за тем, сколько дел уже получилось выполнить.</p></div></div>
+    <div class="stats">
+      <div class="card stat"><div><div class="label">Всего задач</div><div class="value" id="pTotal">4</div></div><div class="symbol">☑</div></div>
+      <div class="card stat"><div><div class="label">Выполнено</div><div class="value" id="pDone">1</div></div><div class="symbol">✓</div></div>
+      <div class="card stat"><div><div class="label">В процессе</div><div class="value" id="pLeft">3</div></div><div class="symbol">⌛</div></div>
+      <div class="card stat"><div><div class="label">Готово</div><div class="value" id="pPercent">25%</div></div><div class="symbol">↗</div></div>
+    </div>
+    <div class="card"><h2 style="margin:0 0 14px">Общий результат</h2><div class="progress-label"><span>Выполненные задания</span><span id="pLabel">1 из 4</span></div><div class="bar" style="height:13px"><span id="pBar" style="width:25%"></span></div><p class="muted" style="margin-top:15px">Каждое выполненное задание — ещё один шаг к цели.</p></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-back" id="modal">
+ <div class="modal">
+  <h2>Новое задание</h2>
+  <div class="field"><label for="taskName">Название</label><input id="taskName" placeholder="Например, решить задачи по математике" maxlength="70"></div>
+  <div class="field"><label for="taskSubject">Предмет</label><select id="taskSubject"><option>Математика</option><option>Информатика</option><option>История</option><option>Английский</option><option>Физика</option><option>Другое</option></select></div>
+  <div class="field"><label for="taskDue">Срок</label><input id="taskDue" type="date"></div>
+  <div class="modal-actions"><button class="secondary" onclick="closeModal()">Отмена</button><button class="primary" onclick="addTask()">Добавить</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const initialTasks=[
+ {id:1,title:"Повторить логические операции",subject:"Информатика",due:"Сегодня",done:true},
+ {id:2,title:"Решить 5 задач по алгебре",subject:"Математика",due:"Сегодня",done:false},
+ {id:3,title:"Подготовить конспект по истории",subject:"История",due:"Завтра",done:false},
+ {id:4,title:"Выучить 10 новых слов",subject:"Английский",due:"Завтра",done:false}
+];
+let tasks;
+try{tasks=JSON.parse(localStorage.getItem("studygo_tasks"))||initialTasks}catch(e){tasks=initialTasks}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("studygo_tasks",JSON.stringify(tasks));render()}
+function render(){
+ const total=tasks.length,done=tasks.filter(t=>t.done).length,left=total-done,pct=total?Math.round(done/total*100):0;
+ $("totalStat").textContent=total;$("doneStat").textContent=done;$("leftStat").textContent=left;$("percentStat").textContent=pct+"%";
+ $("progressLabel").textContent=done+" из "+total;$("progressBar").style.width=pct+"%";
+ $("pTotal").textContent=total;$("pDone").textContent=done;$("pLeft").textContent=left;$("pPercent").textContent=pct+"%";
+ $("pLabel").textContent=done+" из "+total;$("pBar").style.width=pct+"%";$("taskCount").textContent=total+" задания";
+ const html=tasks.map(t=>`<div class="task ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})" aria-label="Отметить выполнение"><div class="task-main"><div class="task-title">${escapeHtml(t.title)}</div><div class="task-meta">${escapeHtml(t.subject)} · ${escapeHtml(t.due||"Без срока")}</div></div><span class="tag ${t.done?"green":t.due==="Сегодня"?"orange":""}">${t.done?"Готово": "В работе"}</span><button class="secondary" style="padding:6px 9px" onclick="deleteTask(${t.id})" title="Удалить">×</button></div>`).join("")||'<div class="empty">Пока нет заданий. Добавь первое!</div>';
+ $("homeTasks").innerHTML=html;$("allTasks").innerHTML=html;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleTask(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);save();showToast("Прогресс обновлён")}
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);save();showToast("Задание удалено")}
+function openModal(){$("modal").classList.add("open");$("taskName").focus()}
+function closeModal(){$("modal").classList.remove("open")}
+function addTask(){const title=$("taskName").value.trim();if(!title){$("taskName").focus();return}const date=$("taskDue").value;let due="Без срока";if(date){const d=new Date(date+"T00:00:00");due=d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}tasks.unshift({id:Date.now(),title,subject:$("taskSubject").value,due,done:false});save();$("taskName").value="";$("taskDue").value="";closeModal();showToast("Задание добавлено")}
+function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumb").textContent=({home:"Главная",tasks:"Мои задания",schedule:"Расписание",progress:"Мой прогресс"})[name]}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+function showToast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+const now=new Date();$("todayDate").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+const days=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];let monday=new Date(now);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+$("week").innerHTML=days.map((d,i)=>{let date=new Date(monday);date.setDate(monday.getDate()+i);let today=date.toDateString()===now.toDateString();return `<div class="day ${today?"today":""}"><div class="d">${d}</div><div class="n">${date.getDate()}</div><div class="dot" style="${i>4?"opacity:.15":""}"></div></div>`}).join("");
+render();
+</script>
+</body>
+</html>
